@@ -34,8 +34,9 @@ pipeline {
         }
         stage('Security Test') {
             steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
-                    dependencyCheck additionalArguments: '--scan ./ --format HTML --noupdate', odcInstallation: 'DependencyCheck'
+                script {
+                    def odcHome = tool 'DependencyCheck'
+                    sh "${odcHome}/bin/dependency-check.sh --scan ./ --format HTML --noupdate || true"
                 }
                 sh '''
                     if [ ! -f dependency-check-report.html ]; then
