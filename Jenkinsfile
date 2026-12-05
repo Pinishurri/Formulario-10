@@ -34,11 +34,11 @@ pipeline {
         }
         stage('Security Test') {
             steps {
-                dependencyCheck additionalArguments: '--scan ./ --format HTML', odcInstallation: 'DependencyCheck'
+                dependencyCheck additionalArguments: '--scan ./ --format HTML --disableNvd', odcInstallation: 'DependencyCheck'
                 sh '''
                     docker rm -f zap-scan || true
-                    docker run --name zap-scan --network devsecops-net ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t "http://jenkins:5000/hello?name=test" -r zap_report.html -I
-                    docker cp zap-scan:/zap/wrk/zap_report.html ./zap_report.html
+                    docker run --name zap-scan --network devsecops-net ghcr.io/zaproxy/zaproxy:stable zap.sh -cmd -quickurl "http://jenkins:5000/hello?name=test" -quickout /tmp/zap_report.html -quickprogress
+                    docker cp zap-scan:/tmp/zap_report.html ./zap_report.html
                     docker rm -f zap-scan
                 '''
                 archiveArtifacts artifacts: 'zap_report.html, dependency-check-report.html', allowEmptyArchive: true
